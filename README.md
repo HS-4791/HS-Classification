@@ -765,6 +765,48 @@ schedule — so the next thing to measure is whether the deterministic rules can
 *those* by law. A gain there would be a gain by reasoning, which is the one kind this
 architecture is built to produce.
 
+### Fusing a dense arm over the rulings: the one that paid
+
+`precedent.py` had carried this line since the BM25 result landed: *"A dense index over the same
+descriptions can be fused in the same way the schedule index fuses, and is worth trying."* Nobody
+had run it. The case for running it was already on the page — the identical fusion is worth about
+ten points of heading recall over the schedule, and the depth-50 pool ceiling here was 83.50%
+against 53.50% top-1, so thirty points sat in the ordering rather than the recall.
+
+Stated before the run: a gain under about 3 points is not a result, because the measured
+tie-break noise floor is 6 cases on the full split and 3 on the leakage-free one.
+
+| | BM25 alone | **+ dense, rank-fused** | delta |
+| --- | ---: | ---: | ---: |
+| **top-1 @6**, all 200 | 53.50% (107) | **59.00%** (118) | **+5.50** (+11 cases) |
+| **top-1 @6**, clean 160 | 46.25% (74) | **53.12%** (85) | **+6.87** (+11 cases) |
+| top-5 @6, all 200 | 73.50% (147) | 77.00% (154) | +3.50 (+7) |
+| **top-1 @10**, all 200 | 47.50% (95) | **54.50%** (109) | **+7.00** (+14 cases) |
+| **top-1 @10**, clean 160 | 40.00% (64) | **48.75%** (78) | **+8.75** (+14 cases) |
+| depth-50 pool ceiling @6 | 83.50% | 86.50% | +3.00 |
+| latency p50 | 0.6ms | **18.7ms** | **31×** |
+
+Every top-1 gain is 11 to 14 cases against a 6-case floor, so this one clears its own noise by a
+wide margin — the first component in this project to do so since BM25 itself.
+
+**What can and cannot be claimed against the published baseline.** The fine-tuned LLaMA-3.3-70B
+scores 57.5% at six digits and 40.0% at ten on this benchmark.
+
+* At **ten digits**, 54.50% against 40.0% is **29 cases**, far outside any noise floor here. That
+  is a real margin, and it holds on the leakage-free column too at 48.75%.
+* At **six digits**, 59.00% against 57.5% is **three cases** — *inside* the 6-case floor. The
+  honest word is "matches", not "beats", and this file will not print "beats" for a difference it
+  has already measured as indistinguishable from a sort order.
+
+**The cost is not small and is not hidden.** Latency goes from 0.6ms to 18.7ms because every
+query is embedded, and shipping this would end the deployed container's best property: no ONNX
+runtime, no model download, 14.7MB. It needs a 28MB vector file and the embedding stack. That is
+a product decision, not a measurement one, and **the deployed service still runs BM25 alone** —
+every served figure elsewhere in this README is the lexical configuration.
+
+`python -u scripts/measure_precedent.py --dense`, report in
+[`reports/precedent-fused-test-200.json`](reports/precedent-fused-test-200.json).
+
 ## The service
 
 A description in, a code and its reasoning out — or a refusal with the shortlist a human

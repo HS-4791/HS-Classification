@@ -4,8 +4,10 @@
   "n": 200,
   "leakage_free_n": 160,
   "reranked": false,
+  "dense_fused": false,
   "depth": 50,
   "model": null,
+  "embedding_model": null,
   "results": {
     "top1@6": {
       "all": 0.535,
@@ -44,7 +46,7 @@
     "all": 0.835,
     "clean": 0.8063
   },
-  "latency_ms_p50": 1.1,
+  "latency_ms_p50": 0.6,
   "compared_with": {
     "schedule_retrieval": {
       "top1@6": 0.15,

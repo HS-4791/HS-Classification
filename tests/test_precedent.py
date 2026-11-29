@@ -94,6 +94,82 @@ def test_a_reranker_reorders_the_precedents_before_they_become_codes(index):
     assert set(plain) == set(reversed_)
 
 
+class FixedEmbedder:
+    """Encodes every query to the same direction, so the dense ranking is known."""
+
+    def encode(self, texts):
+        import numpy as np
+
+        return np.array([[1.0, 0.0]] * len(texts), dtype=np.float32)
+
+
+def test_the_dense_arm_is_off_by_default(index):
+    """The deployed container depends on this.
+
+    It carries no ONNX runtime and no model to encode a query with, so
+    PrecedentIndex has to work with the lexical half alone.
+    """
+    assert index.fused is False
+    assert index.codes("a knit cardigan made of acrylic", digits=6)[0] == "611030"
+
+
+def test_half_a_dense_arm_is_refused():
+    """Vectors without an embedder would silently never be used."""
+    import numpy as np
+
+    with pytest.raises(ValueError, match="both vectors and embedder"):
+        PrecedentIndex(RULINGS, vectors=np.zeros((len(RULINGS), 2), dtype=np.float32))
+    with pytest.raises(ValueError, match="both vectors and embedder"):
+        PrecedentIndex(RULINGS, embedder=FixedEmbedder())
+
+
+def test_a_vector_per_ruling_is_required_and_in_order():
+    """A misaligned array would score ruling n with ruling m's vector.
+
+    Nothing downstream could detect that - it would just rank badly - so it
+    is refused at construction rather than found in a measurement.
+    """
+    import numpy as np
+
+    with pytest.raises(ValueError, match="one per ruling"):
+        PrecedentIndex(
+            RULINGS,
+            vectors=np.zeros((len(RULINGS) - 1, 2), dtype=np.float32),
+            embedder=FixedEmbedder(),
+        )
+
+
+def test_the_dense_arm_actually_reorders_the_ranking():
+    """Not a plumbing test: the dense half has to be able to move a ruling.
+
+    The vectors are hand-made so the dense ranking is known and opposite to
+    the lexical one - the rubber ruling shares no term with the query, so
+    BM25 scores it zero, while its vector points exactly at every query.
+    Rank fusion should therefore lift it above rulings BM25 ranked ahead of
+    it.
+    """
+    import numpy as np
+
+    # Every ruling points away from the query except the last one.
+    vectors = np.zeros((len(RULINGS), 2), dtype=np.float32)
+    vectors[:, 1] = 1.0
+    vectors[-1] = [1.0, 0.0]
+    assert RULINGS[-1].code == "4005100000", "the fixture's last ruling moved"
+
+    lexical_only = PrecedentIndex(RULINGS)
+    fused = PrecedentIndex(RULINGS, vectors=vectors, embedder=FixedEmbedder())
+    assert fused.fused is True
+
+    query = "a knit cardigan made of acrylic"
+    without = lexical_only.codes(query, digits=10)
+    with_dense = fused.codes(query, digits=10)
+
+    assert "4005100000" not in without, "BM25 should not reach the rubber ruling at all"
+    assert "4005100000" in with_dense, (
+        "the dense half scored the rubber ruling highest and fusion ignored it"
+    )
+
+
 def test_tied_rulings_come_back_in_row_order_not_in_sort_order():
     """Found by deploying: the same bundle scored differently in two images.
 

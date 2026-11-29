@@ -47,6 +47,8 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from hsclass.config import get_settings  # noqa: E402
@@ -78,6 +80,7 @@ def digits(code: str) -> str:
 def main() -> int:
     args = sys.argv[1:]
     rerank = "--rerank" in args
+    dense = "--dense" in args
     depth = next((int(a) for a in args if a.isdigit()), 50)
 
     settings = get_settings()
@@ -86,8 +89,40 @@ def main() -> int:
     test, _ = load_split(ATLAS / "test.jsonl")
 
     leaked = {e.description.strip() for e in train}
+
+    # The dense arm, off by default. Fusing a dense ranking over the SAME
+    # ruling descriptions is the experiment precedent.py's docstring named as
+    # worth trying and nobody had run: the identical fusion is worth about ten
+    # points of heading recall over the schedule, and the depth-50 pool
+    # ceiling here is 83.50% against 53.50% top-1, so thirty points sit in the
+    # ordering rather than the recall.
+    vectors = embedder = None
+    if dense:
+        from hsclass.retrieval.embedder import get_embedder
+
+        embedder = get_embedder(settings.embedding_backend, settings.embedding_model)
+        cache = settings.processed_dir / "precedent-vectors.npy"
+        if cache.exists():
+            vectors = np.load(cache)
+            if len(vectors) != len(train):
+                say(f"cached vectors are {len(vectors)} for {len(train)} rulings; "
+                    "rebuilding")
+                vectors = None
+        if vectors is None:
+            say(f"embedding {len(train)} ruling descriptions with "
+                f"{settings.embedding_model} (a few minutes, CPU)")
+            started = time.perf_counter()
+            vectors = embedder.encode([e.description for e in train])
+            say(f"  embedded in {time.perf_counter() - started:.0f}s")
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            np.save(cache, vectors)
+            say(f"  cached to {cache.relative_to(ROOT)}")
+
     index = PrecedentIndex(
-        [Precedent(e.description, e.code) for e in train], depth=depth
+        [Precedent(e.description, e.code) for e in train],
+        depth=depth,
+        vectors=vectors,
+        embedder=embedder,
     )
 
     reranker = None
@@ -131,7 +166,11 @@ def main() -> int:
     n, clean = len(test), max(clean_n, 1)
     say(f"\nleakage-free cases: {clean_n}/{n}"
         f"   (40 descriptions appear verbatim in train)")
-    label = "BM25 + cross-encoder" if rerank else "BM25 only"
+    label = (
+        "BM25 + cross-encoder" if rerank
+        else "BM25 + dense, rank-fused" if dense
+        else "BM25 only"
+    )
     say(f"\n{label}        all {n}            clean {clean}")
     for width in (6, 10):
         for cut in CUTS:
@@ -151,8 +190,10 @@ def main() -> int:
         "n": n,
         "leakage_free_n": clean_n,
         "reranked": rerank,
+        "dense_fused": dense,
         "depth": depth,
         "model": reranker.model_name if reranker else None,
+        "embedding_model": settings.embedding_model if dense else None,
         "results": {
             f"top{cut}@{width}": {
                 "all": round(hits[width]["all"][cut] / n, 4),
@@ -168,7 +209,11 @@ def main() -> int:
         "latency_ms_p50": round(statistics.median(latencies), 1),
         "compared_with": {"schedule_retrieval": SCHEDULE, "atlas_paper": ATLAS_PAPER},
     }
-    name = "precedent-reranked" if rerank else "precedent-bm25"
+    name = (
+        "precedent-reranked" if rerank
+        else "precedent-fused" if dense
+        else "precedent-bm25"
+    )
     out = ROOT / "reports" / f"{name}-test-200.json"
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     say(f"\nwrote {out.relative_to(ROOT)}")

@@ -1,0 +1,60 @@
+{
+  "revision": "2026HTSRev21",
+  "rulings_indexed": 18253,
+  "n": 200,
+  "leakage_free_n": 160,
+  "reranked": false,
+  "dense_fused": true,
+  "depth": 50,
+  "model": null,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "results": {
+    "top1@6": {
+      "all": 0.59,
+      "clean": 0.5312
+    },
+    "top5@6": {
+      "all": 0.77,
+      "clean": 0.7312
+    },
+    "top10@6": {
+      "all": 0.82,
+      "clean": 0.7875
+    },
+    "top20@6": {
+      "all": 0.85,
+      "clean": 0.825
+    },
+    "top1@10": {
+      "all": 0.545,
+      "clean": 0.4875
+    },
+    "top5@10": {
+      "all": 0.69,
+      "clean": 0.6625
+    },
+    "top10@10": {
+      "all": 0.73,
+      "clean": 0.7063
+    },
+    "top20@10": {
+      "all": 0.755,
+      "clean": 0.7375
+    }
+  },
+  "pool_ceiling_at_6": {
+    "all": 0.865,
+    "clean": 0.8438
+  },
+  "latency_ms_p50": 18.7,
+  "compared_with": {
+    "schedule_retrieval": {
+      "top1@6": 0.15,
+      "top5@6": 0.225
+    },
+    "atlas_paper": {
+      "top1@6": 0.575,
+      "top1@10": 0.4
+    }
+  }
+}

@@ -49,7 +49,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from hsclass.retrieval.lexical import LexicalIndex, terms_in
+from hsclass.retrieval.lexical import (
+    LexicalIndex,
+    reciprocal_rank_fusion,
+    terms_in,
+)
 
 #: How many neighbouring rulings to consider before collapsing to codes. Deep
 #: enough that twenty distinct codes are usually available, since several
@@ -79,7 +83,13 @@ class PrecedentIndex:
     half is where the gain turned out to be, so it ships first and alone.
     """
 
-    def __init__(self, precedents: list[Precedent], depth: int = DEFAULT_DEPTH) -> None:
+    def __init__(
+        self,
+        precedents: list[Precedent],
+        depth: int = DEFAULT_DEPTH,
+        vectors: np.ndarray | None = None,
+        embedder: object | None = None,
+    ) -> None:
         if not precedents:
             raise ValueError("a precedent index needs at least one ruling")
         self.precedents = precedents
@@ -87,9 +97,37 @@ class PrecedentIndex:
         self.lexical = LexicalIndex([p.description for p in precedents])
         self._codes = [_digits(p.code) for p in precedents]
 
+        # The optional dense arm. Both halves or neither: ``vectors`` is one
+        # normalised embedding per ruling, in the same order, and ``embedder``
+        # encodes the query at search time. Left out, this class behaves
+        # exactly as it did - which is what the deployed container relies on,
+        # because it carries no ONNX runtime and no model to encode with.
+        if (vectors is None) != (embedder is None):
+            raise ValueError("pass both vectors and embedder, or neither")
+        if vectors is not None and len(vectors) != len(precedents):
+            raise ValueError(
+                f"{len(vectors)} vectors for {len(precedents)} rulings; "
+                "one per ruling is required and in the same order"
+            )
+        self.vectors = vectors
+        self.embedder = embedder
+
+    @property
+    def fused(self) -> bool:
+        """Whether a dense arm is present. Reports a configuration, not a claim."""
+        return self.vectors is not None
+
     def neighbours(self, description: str) -> list[tuple[int, float]]:
         """Rows of the nearest rulings, best first, with their scores."""
         scores = self.lexical.scores(terms_in(description))
+        if self.vectors is not None and self.embedder is not None:
+            # Rank fusion, not a weighted sum, for the reason the schedule
+            # index fuses the same way: BM25 and cosine are different scales
+            # with different spreads, and any weighting between them would
+            # have to be fitted on the eval sets.
+            query = np.asarray(self.embedder.encode([description])[0], dtype=np.float32)
+            dense = np.asarray(self.vectors, dtype=np.float32) @ query
+            scores = reciprocal_rank_fusion(scores, dense)
         # kind="stable". The default is quicksort, which orders tied scores
         # arbitrarily - and not even consistently between numpy builds, which
         # is how the same bundle scored 105/200 at six digits in one image of
