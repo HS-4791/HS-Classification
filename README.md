@@ -789,6 +789,19 @@ tie-break noise floor is 6 cases on the full split and 3 on the leakage-free one
 Every top-1 gain is 11 to 14 cases against a 6-case floor, so this one clears its own noise by a
 wide margin — the first component in this project to do so since BM25 itself.
 
+**This is a stage-2 number and the rule engine contributes nothing to it.** The reranker section
+above states the rule this section has to obey — *the proposer number must never be quoted on its
+own* — so: 59.00% is how often retrieval's top candidate is the right subheading, not how often
+the GRI resolved anything. The adjudicated system's own figures are elsewhere and are much
+smaller: it decides **3 of 200** cases on the served path and gets **1 of those 3 right**, which
+is a headline accuracy of 1.50% with coverage of 1.5% beside it. Two different claims about two
+different stages, and averaging them would be meaningless.
+
+The comparison below is nonetheless like-for-like, for one specific reason: on the deployed path
+retrieval's top candidate **is** the single code the service shows, so 59.00% is the accuracy of
+the answer a user actually receives. It is not the accuracy of a rule-engine decision, and this
+file does not claim it is.
+
 **What can and cannot be claimed against the published baseline.** The fine-tuned LLaMA-3.3-70B
 scores 57.5% at six digits and 40.0% at ten on this benchmark.
 
