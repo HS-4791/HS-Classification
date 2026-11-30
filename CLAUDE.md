@@ -202,6 +202,21 @@ Decided and not to be relitigated:
 - **PyTorch.** This machine's Application Control policy refuses to load its DLLs. Embeddings
   run through ONNX Runtime (`fastembed`). Anything requiring torch will not run here.
 
+  Re-tested 2026-11-30, because the constraint gates the most promising fix left in stage 2 and
+  "it was true once" is not a measurement. `pip install torch --index-url .../cpu` **succeeds** —
+  torch 2.15.0+cpu, 126.6 MB, exit 0 — so a successful install proves nothing. The block is at
+  DLL load:
+
+  ```
+  OSError: [WinError 4551] An Application Control policy has blocked this file.
+  Error loading ...\torch\lib\torch_python.dll or one of its dependencies.
+  ```
+
+  So anything needing gradients runs **off this machine**. Fine-tuning an embedder is still
+  available: train elsewhere, export ONNX, load it here with `fastembed`, which is already the
+  inference path. A linear adapter over the frozen 384-dim vectors needs no gradients at all and
+  fits in numpy here.
+
 ## Commands
 
 ```bash
