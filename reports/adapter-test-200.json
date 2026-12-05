@@ -1,0 +1,139 @@
+{
+  "revision": "2026HTSRev21",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "what": "linear adapter over frozen embeddings, flat search of the schedule",
+  "special_chapters_excluded": [
+    "98",
+    "99"
+  ],
+  "nodes_excluded_as_special": 3615,
+  "nodes_searched": 25285,
+  "distinct_subheadings": 5612,
+  "training_pairs": 17912,
+  "dropped_pairs": 341,
+  "dev_size": 2000,
+  "seed": 20261205,
+  "lambdas_tried": [
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "lambda_chosen": 0.0001,
+  "dev_top1_at_6": 0.267,
+  "n": 200,
+  "leakage_free_n": 160,
+  "reachable_golds": {
+    "all": 197,
+    "clean": 159
+  },
+  "depth": 50,
+  "results": {
+    "top1@6": {
+      "all": {
+        "n": 200,
+        "baseline": 35,
+        "adapter": 60,
+        "delta": 25,
+        "gains": 42,
+        "losses": 17,
+        "mcnemar_p": 0.0015471669302425245,
+        "bootstrap_mean": 24.9683,
+        "bootstrap_95": [
+          10,
+          40
+        ],
+        "p_delta_not_positive": 0.0009
+      },
+      "clean": {
+        "n": 160,
+        "baseline": 27,
+        "adapter": 43,
+        "delta": 16,
+        "gains": 29,
+        "losses": 13,
+        "mcnemar_p": 0.019520472782460274,
+        "bootstrap_mean": 15.9915,
+        "bootstrap_95": [
+          4,
+          29
+        ],
+        "p_delta_not_positive": 0.0073
+      }
+    },
+    "pool@50": {
+      "all": {
+        "n": 200,
+        "baseline": 114,
+        "adapter": 138,
+        "delta": 24,
+        "gains": 40,
+        "losses": 16,
+        "mcnemar_p": 0.0018415547884925443,
+        "bootstrap_mean": 23.9942,
+        "bootstrap_95": [
+          10,
+          39
+        ],
+        "p_delta_not_positive": 0.0012
+      },
+      "clean": {
+        "n": 160,
+        "baseline": 92,
+        "adapter": 106,
+        "delta": 14,
+        "gains": 28,
+        "losses": 14,
+        "mcnemar_p": 0.04355852192384191,
+        "bootstrap_mean": 13.9477,
+        "bootstrap_95": [
+          1,
+          26
+        ],
+        "p_delta_not_positive": 0.02
+      }
+    }
+  },
+  "shuffled_target_control_clean_top1": 1,
+  "dev_seed_spread_clean_top1": [
+    43,
+    41,
+    46,
+    42,
+    42
+  ],
+  "subheadings_covered_by_fit": 1557,
+  "generalisation_by_coverage": {
+    "absent": {
+      "n": 8,
+      "baseline": 0,
+      "adapter": 0
+    },
+    "seen 1-4": {
+      "n": 22,
+      "baseline": 0,
+      "adapter": 1
+    },
+    "seen 5+": {
+      "n": 130,
+      "baseline": 27,
+      "adapter": 42
+    }
+  },
+  "distinct_predictions": {
+    "baseline": 156,
+    "adapter": 113
+  },
+  "comparable_published_arm": {
+    "report": "ablation-1-vector-only-test-200.json",
+    "what": "flat dense search, no adapter",
+    "top1@6": 0.145,
+    "note": "ablation-4's 0.150 is hierarchical traversal with BM25/dense fusion - a different method that agrees with this baseline on only 62 of 200 predictions, so it is not a cross-check. No published schedule arm has a leakage-free figure, so the clean column here has no comparator."
+  },
+  "precedent_for_scale": {
+    "fused_top1@6_clean": 0.5312,
+    "bm25_top1@6_clean": 0.4625
+  }
+}
