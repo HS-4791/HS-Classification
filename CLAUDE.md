@@ -217,6 +217,21 @@ Decided and not to be relitigated:
   inference path. A linear adapter over the frozen 384-dim vectors needs no gradients at all and
   fits in numpy here.
 
+  **Who owns the policy, found 2026-12-05 on build 26300.** Not an employer. It is Windows 11
+  **Smart App Control**, on by default on a new machine and enforcing:
+
+  ```
+  HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy  VerifiedAndReputablePolicyState = 1   (On)
+  Win32_DeviceGuard  UsermodeCodeIntegrityPolicyEnforcementStatus = 2   (enforced)
+  ```
+
+  It blocks binaries that are not signed and reputable, which torch's DLLs are not. The user can
+  turn it off in Windows Security, and **that is irreversible** - Microsoft gives no supported
+  way to turn it back on short of reinstalling Windows. So the entry stays "out of scope" rather
+  than "impossible", and the trade is named rather than assumed: permanently disabling a
+  machine-wide protection to save a Colab round trip is not a good one, and nothing in this
+  project needs it.
+
 ## Commands
 
 ```bash
