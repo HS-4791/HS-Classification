@@ -1,0 +1,230 @@
+{
+  "revision": "2026HTSRev21",
+  "what": "fine-tuned encoder against a linear adapter and the base model, flat dense search of the schedule, six-digit scoring",
+  "finetuned_model": "onnx:bge-hs-finetuned-onnx",
+  "finetuned_model_dir": "bge-hs-finetuned-onnx",
+  "finetuned_weights_file": "model.onnx",
+  "note": "2 epochs, batch 16, seed 20261205, trained on a Colab T4. Its dev figure was 789/2000 top1@6 (39.45%); a run at the same seed the previous day gave 761/2000, so this procedure's run-to-run spread is about 28 cases in 2000, which is roughly two cases on the leakage-free 160 here.",
+  "baseline_embedder": "BAAI/bge-small-en-v1.5",
+  "adapter_lambda": 0.0001,
+  "special_chapters_excluded": [
+    "98",
+    "99"
+  ],
+  "nodes_searched": 25285,
+  "distinct_subheadings": 5612,
+  "training_pairs": 17912,
+  "fit_rows": 15912,
+  "seed": 20261205,
+  "n": 200,
+  "leakage_free_n": 160,
+  "reachable_golds": {
+    "all": 197,
+    "clean": 159
+  },
+  "depth": 50,
+  "regression_guards": {
+    "published": {
+      "baseline": 27,
+      "adapter": 43
+    },
+    "reproduced": {
+      "baseline": 27,
+      "adapter": 43
+    },
+    "drifted": []
+  },
+  "results": {
+    "top1@6": {
+      "arms": {
+        "baseline": {
+          "all": 35,
+          "clean": 27
+        },
+        "adapter": {
+          "all": 60,
+          "clean": 43
+        },
+        "finetuned": {
+          "all": 77,
+          "clean": 61
+        }
+      },
+      "comparisons": {
+        "baseline->finetuned": {
+          "all": {
+            "n": 200,
+            "before": 35,
+            "after": 77,
+            "delta": 42,
+            "gains": 54,
+            "losses": 12,
+            "mcnemar_p": 1.6944941229476377e-07,
+            "bootstrap_mean": 41.9612,
+            "bootstrap_95": [
+              27,
+              57
+            ],
+            "p_delta_not_positive": 0.0
+          },
+          "clean": {
+            "n": 160,
+            "before": 27,
+            "after": 61,
+            "delta": 34,
+            "gains": 43,
+            "losses": 9,
+            "mcnemar_p": 2.0377698612961126e-06,
+            "bootstrap_mean": 34.0032,
+            "bootstrap_95": [
+              21,
+              47
+            ],
+            "p_delta_not_positive": 0.0
+          }
+        },
+        "adapter->finetuned": {
+          "all": {
+            "n": 200,
+            "before": 60,
+            "after": 77,
+            "delta": 17,
+            "gains": 37,
+            "losses": 20,
+            "mcnemar_p": 0.033143967787505446,
+            "bootstrap_mean": 16.9929,
+            "bootstrap_95": [
+              2,
+              31
+            ],
+            "p_delta_not_positive": 0.0138
+          },
+          "clean": {
+            "n": 160,
+            "before": 43,
+            "after": 61,
+            "delta": 18,
+            "gains": 32,
+            "losses": 14,
+            "mcnemar_p": 0.011351591436778108,
+            "bootstrap_mean": 18.0117,
+            "bootstrap_95": [
+              5,
+              31
+            ],
+            "p_delta_not_positive": 0.0037
+          }
+        }
+      }
+    },
+    "pool@50": {
+      "arms": {
+        "baseline": {
+          "all": 114,
+          "clean": 92
+        },
+        "adapter": {
+          "all": 138,
+          "clean": 106
+        },
+        "finetuned": {
+          "all": 159,
+          "clean": 125
+        }
+      },
+      "comparisons": {
+        "baseline->finetuned": {
+          "all": {
+            "n": 200,
+            "before": 114,
+            "after": 159,
+            "delta": 45,
+            "gains": 50,
+            "losses": 5,
+            "mcnemar_p": 2.1358426138817777e-10,
+            "bootstrap_mean": 45.0691,
+            "bootstrap_95": [
+              32,
+              58
+            ],
+            "p_delta_not_positive": 0.0
+          },
+          "clean": {
+            "n": 160,
+            "before": 92,
+            "after": 125,
+            "delta": 33,
+            "gains": 38,
+            "losses": 5,
+            "mcnemar_p": 2.4995097192004323e-07,
+            "bootstrap_mean": 32.994,
+            "bootstrap_95": [
+              21,
+              45
+            ],
+            "p_delta_not_positive": 0.0
+          }
+        },
+        "adapter->finetuned": {
+          "all": {
+            "n": 200,
+            "before": 138,
+            "after": 159,
+            "delta": 21,
+            "gains": 28,
+            "losses": 7,
+            "mcnemar_p": 0.0005082604475319386,
+            "bootstrap_mean": 21.0749,
+            "bootstrap_95": [
+              10,
+              32
+            ],
+            "p_delta_not_positive": 0.0
+          },
+          "clean": {
+            "n": 160,
+            "before": 106,
+            "after": 125,
+            "delta": 19,
+            "gains": 24,
+            "losses": 5,
+            "mcnemar_p": 0.0005461126565933228,
+            "bootstrap_mean": 19.0463,
+            "bootstrap_95": [
+              9,
+              29
+            ],
+            "p_delta_not_positive": 0.0003
+          }
+        }
+      }
+    }
+  },
+  "subheadings_covered_by_fit": 1557,
+  "generalisation_by_coverage": {
+    "absent": {
+      "n": 8,
+      "baseline": 0,
+      "adapter": 0,
+      "finetuned": 2
+    },
+    "seen 1-4": {
+      "n": 22,
+      "baseline": 0,
+      "adapter": 1,
+      "finetuned": 4
+    },
+    "seen 5+": {
+      "n": 130,
+      "baseline": 27,
+      "adapter": 42,
+      "finetuned": 55
+    }
+  },
+  "distinct_predictions": {
+    "baseline": 156,
+    "adapter": 113,
+    "finetuned": 150
+  },
+  "colab_dev_result": "see finetune-dev-result.json in the model directory; that is the 2,000-case dev slice, this is the 200-case test split"
+}
