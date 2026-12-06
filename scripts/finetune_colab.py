@@ -61,6 +61,19 @@ HOW TO RUN IT
 
 About 25-40 minutes on a T4 for 2 epochs. Nothing here needs Colab Pro.
 
+ON A CPU RUNTIME. Free Colab hands out CPU VMs even with T4 selected, and
+says so only indirectly: ``torch 2.14.1+cpu``, no /dev/nvidia nodes, no
+driver. Selecting T4 again, or using a different account, does not help -
+it is capacity, not a per-account quota. There, run::
+
+    !python finetune_colab.py --no-eval
+
+which drops both dev evaluations. They encode all 25,285 nodes twice and on
+two vCPUs cost more than the training, while deciding nothing: the
+measurement that decides anything is ``scripts/measure_finetune.py`` on the
+project machine, against the 200-case test split this script never sees.
+``--epochs 1`` halves the remaining time if the step rate is too slow.
+
 ``onnxscript`` is in that install line because recent torch routes
 ``torch.onnx.export`` through the dynamo exporter, which needs it and which
 Colab does not ship. ``optimum[onnxruntime]`` is deliberately **not**: its CLI
@@ -76,6 +89,7 @@ test split is not here at all and stays unseen until the model comes home.
 
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 from pathlib import Path
@@ -110,6 +124,24 @@ EPOCHS = 2
 BATCH = 16
 LEARNING_RATE = 2e-5
 WARMUP = 0.1
+
+#: Command line, for the CPU case. Free Colab now hands out CPU VMs even with
+#: T4 selected - ``torch 2.14.1+cpu`` with no driver and no /dev/nvidia nodes -
+#: and on two vCPUs the two full-corpus evaluations cost more than the
+#: training does. ``--no-eval`` drops them, which loses nothing: the real
+#: measurement runs on the project machine against the 200-case test split
+#: this script has never seen, through the same harness as every published
+#: number. The dev evaluation was only ever a convenience.
+parser = argparse.ArgumentParser(description="fine-tune BGE-small on HTS pairs")
+parser.add_argument("--epochs", type=int, default=EPOCHS)
+parser.add_argument("--batch", type=int, default=BATCH)
+parser.add_argument(
+    "--no-eval", action="store_true",
+    help="skip both dev evaluations. On CPU they dominate the run; the "
+         "measurement that decides anything happens elsewhere.",
+)
+ARGS = parser.parse_args()
+EPOCHS, BATCH = ARGS.epochs, ARGS.batch
 
 #: Matches the project's own measurement. Changing it makes the printed number
 #: incomparable to the table in this file's docstring.
@@ -315,9 +347,14 @@ def evaluate(model: SentenceTransformer, nodes: list[dict], dev: list[dict],
 
 
 print(f"torch {torch.__version__}, cuda available: {torch.cuda.is_available()}")
+print(f"  {EPOCHS} epochs, batch {BATCH}, "
+      f"{'no dev evaluation' if ARGS.no_eval else 'dev evaluation before and after'}")
 if not torch.cuda.is_available():
-    print("WARNING: no GPU. Runtime -> Change runtime type -> T4 GPU, or this "
-          "will take hours.")
+    print("WARNING: no GPU. A '+cpu' torch build means Colab gave a CPU VM even")
+    print("if T4 was selected - free GPUs are allocated on availability. On two")
+    print("vCPUs, run this with --no-eval, and watch the first few steps of the")
+    print("progress bar: at under ~1.5 iterations/s a 2-epoch run will not")
+    print("finish inside a Colab session, and --epochs 1 is the next lever.")
 
 # Checked here, before the forty minutes, rather than discovered after them.
 if DRIVE.is_dir():
@@ -339,7 +376,10 @@ assert len(dev_records) == 2000, f"expected 2,000 dev rows, got {len(dev_records
 assert len(nodes) == 25285, f"expected 25,285 nodes, got {len(nodes)}"
 
 model = SentenceTransformer(BASE_MODEL)
-before = evaluate(model, nodes, dev_records, TRAIN_RECORDS, "BEFORE: base bge-small")
+before = (
+    None if ARGS.no_eval
+    else evaluate(model, nodes, dev_records, TRAIN_RECORDS, "BEFORE: base bge-small")
+)
 
 trainer = SentenceTransformerTrainer(
     model=model,
@@ -367,29 +407,40 @@ trainer = SentenceTransformerTrainer(
 )
 trainer.train()
 
-after = evaluate(model, nodes, dev_records, TRAIN_RECORDS, "AFTER: fine-tuned")
+after = (
+    None if ARGS.no_eval
+    else evaluate(model, nodes, dev_records, TRAIN_RECORDS, "AFTER: fine-tuned")
+)
 
-print("\n" + "=" * 62)
-print(f"{'':22}{'before':>10}{'after':>10}{'delta':>10}")
-print(f"  {'dev top1@6':<20}{before['top1']:>10}{after['top1']:>10}"
-      f"{after['top1'] - before['top1']:>+10}")
-print(f"  {'dev pool@' + str(DEPTH):<20}{before['pool']:>10}{after['pool']:>10}"
-      f"{after['pool'] - before['pool']:>+10}")
-for band in before["coverage"]:
-    b, a = before["coverage"][band], after["coverage"][band]
-    print(f"  {'gold ' + band:<20}{b['top1']:>10}{a['top1']:>10}"
-          f"{a['top1'] - b['top1']:>+10}   (n={b['n']})")
-print("=" * 62)
-print("\nThis is the DEV slice, not the 200-case test split, which stays")
-print("unseen until the model is measured on the project machine. Compare the")
-print("'gold absent' row against the adapter's 0 of 8 before claiming the")
-print("fine-tune generalises where the adapter did not.")
+if before is None or after is None:
+    print("\nevaluation skipped (--no-eval). Nothing here says whether the")
+    print("fine-tune worked; the measurement that does runs on the project")
+    print("machine, against the 200-case test split this script never sees.")
+else:
+    print("\n" + "=" * 62)
+    print(f"{'':22}{'before':>10}{'after':>10}{'delta':>10}")
+    print(f"  {'dev top1@6':<20}{before['top1']:>10}{after['top1']:>10}"
+          f"{after['top1'] - before['top1']:>+10}")
+    print(f"  {'dev pool@' + str(DEPTH):<20}{before['pool']:>10}{after['pool']:>10}"
+          f"{after['pool'] - before['pool']:>+10}")
+    for band in before["coverage"]:
+        b, a = before["coverage"][band], after["coverage"][band]
+        print(f"  {'gold ' + band:<20}{b['top1']:>10}{a['top1']:>10}"
+              f"{a['top1'] - b['top1']:>+10}   (n={b['n']})")
+    print("=" * 62)
+    print("\nThis is the DEV slice, not the 200-case test split, which stays")
+    print("unseen until the model is measured on the project machine. Compare")
+    print("the 'gold absent' row against the adapter's 0 of 8 before claiming")
+    print("the fine-tune generalises where the adapter did not.")
 
 model.save_pretrained(str(OUT))
 Path("finetune-dev-result.json").write_text(
     json.dumps({"before": before, "after": after,
+                "evaluated": not ARGS.no_eval,
                 "base_model": BASE_MODEL, "epochs": EPOCHS,
-                "batch": BATCH, "learning_rate": LEARNING_RATE}, indent=2),
+                "batch": BATCH, "learning_rate": LEARNING_RATE,
+                "seed": SEED, "device": "cuda" if torch.cuda.is_available()
+                else "cpu"}, indent=2),
     encoding="utf-8",
 )
 
