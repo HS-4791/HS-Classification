@@ -1,0 +1,100 @@
+{
+  "revision": "2026HTSRev21",
+  "what": "do the schedule and the rulings fail on different cases, and can precedent choose the heading while the schedule answers",
+  "finetuned_model": "onnx:bge-hs-finetuned-onnx",
+  "finetuned_model_dir": "bge-hs-finetuned-onnx",
+  "note": "Asked after the fine-tune reached 61/160 against precedent's 85/160. The architecture claim is that the schedule should answer and precedent should inform; that only holds if the two fail on different cases.",
+  "precedent_embedder": "BAAI/bge-small-en-v1.5",
+  "rulings_indexed": 18253,
+  "nodes_searched": 25285,
+  "n": 200,
+  "leakage_free_n": 160,
+  "voters_tried": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+  "rrf_k": 10,
+  "oracle_heading_ceiling": 99,
+  "regression_guards": {
+    "published": {
+      "precedent": 85,
+      "schedule": 61
+    },
+    "reproduced": {
+      "precedent": 85,
+      "schedule": 61
+    },
+    "drifted": []
+  },
+  "results": {
+    "complementarity@6": {
+      "precedent": 85,
+      "schedule": 61,
+      "both": 44,
+      "only_precedent": 41,
+      "only_schedule": 17,
+      "neither": 58,
+      "perfect_chooser": 102
+    },
+    "complementarity@4": {
+      "precedent": 101,
+      "schedule": 93,
+      "both": 73,
+      "only_precedent": 28,
+      "only_schedule": 20,
+      "neither": 39,
+      "perfect_chooser": 121
+    },
+    "precedent_voted_heading": {
+      "1": {
+        "heading_right_clean": 101,
+        "top1@6_clean": 70,
+        "top1@6_all": 91,
+        "fell_back": 1
+      },
+      "3": {
+        "heading_right_clean": 95,
+        "top1@6_clean": 69,
+        "top1@6_all": 89,
+        "fell_back": 1
+      },
+      "5": {
+        "heading_right_clean": 95,
+        "top1@6_clean": 72,
+        "top1@6_all": 92,
+        "fell_back": 1
+      },
+      "10": {
+        "heading_right_clean": 94,
+        "top1@6_clean": 70,
+        "top1@6_all": 88,
+        "fell_back": 0
+      },
+      "20": {
+        "heading_right_clean": 95,
+        "top1@6_clean": 69,
+        "top1@6_all": 87,
+        "fell_back": 0
+      }
+    },
+    "schedule_to_precedent": {
+      "gains": 41,
+      "losses": 17,
+      "mcnemar_p": 0.0022325516199429227,
+      "bootstrap_95": [
+        10,
+        39
+      ],
+      "bootstrap_mean": 24.0181,
+      "p_delta_not_positive": 0.0006
+    }
+  },
+  "decision_rule": {
+    "thresholds": "only_schedule >= 15 build; < 10 noise",
+    "only_schedule": 17,
+    "verdict": "build the two-stage system"
+  }
+}
