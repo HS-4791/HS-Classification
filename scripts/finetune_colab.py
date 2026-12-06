@@ -41,15 +41,31 @@ unrelated chapters and teach nothing about that axis.
 HOW TO RUN IT
 
 1. Colab -> Runtime -> Change runtime type -> T4 GPU.
-2. Upload three files to the session (the folder icon on the left):
+2. Mount Drive FIRST, in a cell::
+
+       from google.colab import drive; drive.mount('/content/drive')
+
+   This is not optional in practice. Colab reclaims an idle VM and takes
+   everything on it; a run was lost that way once already, overnight, after
+   the model had been trained and exported successfully. This script checks
+   for Drive **before** training rather than after, so a missing mount costs
+   a second instead of forty minutes, and copies the result there at the end.
+3. Upload three files to ``/content`` (the folder icon on the left - check the
+   pane is showing /content and not /, which has caught this project out):
      finetune-pairs.jsonl     (21 MB)  from scripts/export_finetune_data.py
      finetune-nodes.jsonl     (8.5 MB)         same script
      finetune_colab.py        (this file)
-3. In a cell:  !pip -q install "sentence-transformers>=3.0" "optimum[onnxruntime]"
-4. In a cell:  !python finetune_colab.py
-5. Download  bge-hs-finetuned-onnx.zip  when it finishes.
+4. In a cell:  !pip -q install "sentence-transformers>=3.0" onnxscript onnxruntime
+5. In a cell:  !python finetune_colab.py
+6. Collect  bge-hs-finetuned-onnx.zip  from Drive, not from the VM.
 
 About 25-40 minutes on a T4 for 2 epochs. Nothing here needs Colab Pro.
+
+``onnxscript`` is in that install line because recent torch routes
+``torch.onnx.export`` through the dynamo exporter, which needs it and which
+Colab does not ship. ``optimum[onnxruntime]`` is deliberately **not**: its CLI
+reaches the ONNX exporter through ``diffusers`` and dies on a huggingface_hub
+version mismatch, which is what broke the first attempt at this.
 
 The evaluation at the end is the same measurement the project machine runs -
 same 25,285 nodes, same six-digit scoring, same dev slice - so the number it
@@ -62,7 +78,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -77,6 +92,19 @@ PAIRS = Path("finetune-pairs.jsonl")
 NODES = Path("finetune-nodes.jsonl")
 OUT = Path("bge-hs-finetuned")
 ONNX_OUT = Path("bge-hs-finetuned-onnx")
+
+#: Where the result has to end up. A Colab VM is temporary storage and was
+#: treated as durable once, at the cost of a whole run.
+DRIVE = Path("/content/drive/MyDrive")
+
+#: Opset 18. Asking for 17 makes the exporter attempt a down-conversion that
+#: fails on this graph and leaves the model at 18 anyway, with a traceback in
+#: the log that looks like an error and is not.
+OPSET = 18
+
+#: The project's seed, so the shuffle is at least fixed. See the note beside
+#: the training arguments: this does not buy reproducibility on a GPU.
+SEED = 20261205
 
 EPOCHS = 2
 BATCH = 16
@@ -113,6 +141,117 @@ def as_dataset(records: list[dict], negatives: int = 3) -> Dataset:
             row[f"negative_{n + 1}"] = mined[min(n, len(mined) - 1)]
         rows.append(row)
     return Dataset.from_list(rows)
+
+
+def export_onnx(model_dir: Path, out_dir: Path) -> None:
+    """Trace an explicit pool-and-normalise wrapper, then prove it matches.
+
+    Not ``optimum-cli``: it reaches the ONNX exporter through ``diffusers``
+    and dies on a huggingface_hub version mismatch in Colab. Tracing a wrapper
+    directly is fewer moving parts, and it puts the pooling *inside* the
+    graph, so the loader on the project machine does not have to know how this
+    model pools - it sees a 384-wide normalised vector and nothing else.
+
+    Two things here are scar tissue, both from an export that wrote and zipped
+    cleanly and then failed to load:
+
+    * the output is ``sentence_embedding``, not ``embedding``. BERT already
+      has an internal tensor called ``embedding``, ONNX requires names to be
+      unique across the whole graph, and the collision is only reported when
+      something tries to load the file.
+    * the weights land in a sibling ``model.onnx.data``, because the dynamo
+      exporter writes external data by default. ``model.onnx`` itself is about
+      1.3 MB. That is not a failure, but the two files have to travel
+      together, so the zip is made from the whole directory.
+
+    The verification at the end is the point of the function. An ONNX file
+    that loads is not evidence that it computes what the trained model
+    computes, and a silently wrong encoder would be measured as a bad result
+    rather than as a bug.
+    """
+    import numpy as np
+    import onnxruntime as ort
+    from transformers import AutoModel, AutoTokenizer
+
+    pooling = json.loads((model_dir / "1_Pooling" / "config.json").read_text())
+    # Both schemas: older sentence-transformers wrote pooling_mode_cls_token.
+    assert pooling.get("pooling_mode") == "cls" or pooling.get(
+        "pooling_mode_cls_token"
+    ), f"expected CLS pooling, got {pooling}"
+
+    tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
+    inner = AutoModel.from_pretrained(str(model_dir)).eval()
+
+    class Encoder(torch.nn.Module):
+        def __init__(self, module: torch.nn.Module) -> None:
+            super().__init__()
+            self.module = module
+
+        def forward(self, input_ids, attention_mask, token_type_ids):
+            hidden = self.module(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                token_type_ids=token_type_ids,
+            ).last_hidden_state
+            return torch.nn.functional.normalize(hidden[:, 0], p=2, dim=1)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    probe = tokenizer(["a knit cardigan of acrylic fibre"], return_tensors="pt")
+    axes = {0: "batch", 1: "seq"}
+    torch.onnx.export(
+        Encoder(inner).eval(),
+        (probe["input_ids"], probe["attention_mask"], probe["token_type_ids"]),
+        str(out_dir / "model.onnx"),
+        opset_version=OPSET,
+        do_constant_folding=True,
+        input_names=["input_ids", "attention_mask", "token_type_ids"],
+        output_names=["sentence_embedding"],
+        dynamic_axes={
+            "input_ids": axes,
+            "attention_mask": axes,
+            "token_type_ids": axes,
+            "sentence_embedding": {0: "batch"},
+        },
+    )
+    tokenizer.save_pretrained(str(out_dir))
+
+    # ---- the check: does the file reproduce the model it came from? -------
+    session = ort.InferenceSession(
+        str(out_dir / "model.onnx"), providers=["CPUExecutionProvider"]
+    )
+    names = [i.name for i in session.get_inputs()]
+    assert len(names) == 3, f"graph wants {len(names)} inputs, not 3: {names[:8]}"
+
+    probes = [
+        "a knit cardigan of acrylic fibre",
+        "women's woven cotton trousers, 98% cotton 2% elastane",
+        "cotton",
+        "stainless steel kitchen sink",
+    ]
+    encoded = tokenizer(
+        probes, padding=True, truncation=True, max_length=512, return_tensors="np"
+    )
+    from_onnx = session.run(
+        None, {name: encoded[name].astype(np.int64) for name in names}
+    )[0]
+    with torch.no_grad():
+        hidden = inner(
+            **{key: torch.tensor(value) for key, value in encoded.items()}
+        ).last_hidden_state[:, 0]
+    from_torch = torch.nn.functional.normalize(hidden, p=2, dim=1).numpy()
+
+    cosine = float(np.min(np.sum(from_onnx * from_torch, axis=1)))
+    difference = float(np.max(np.abs(from_onnx - from_torch)))
+    weights = out_dir / "model.onnx.data"
+    print(f"  model.onnx        {(out_dir / 'model.onnx').stat().st_size / 1e6:.1f} MB")
+    if weights.exists():
+        print(f"  model.onnx.data   {weights.stat().st_size / 1e6:.1f} MB "
+              "(external weights; must stay beside model.onnx)")
+    print(f"  inputs            {names}")
+    print(f"  worst cosine vs torch  {cosine:.7f}")
+    print(f"  max abs diff vs torch  {difference:.2e}")
+    assert cosine >= 0.9999, f"ONNX disagrees with torch: cosine {cosine}"
+    assert difference < 1e-3, f"ONNX disagrees with torch: max diff {difference}"
 
 
 def load(path: Path) -> list[dict]:
@@ -180,6 +319,16 @@ if not torch.cuda.is_available():
     print("WARNING: no GPU. Runtime -> Change runtime type -> T4 GPU, or this "
           "will take hours.")
 
+# Checked here, before the forty minutes, rather than discovered after them.
+if DRIVE.is_dir():
+    print(f"Drive mounted; the model will be copied to {DRIVE}")
+else:
+    print(f"WARNING: {DRIVE} is not mounted. Colab reclaims an idle VM and")
+    print("takes everything on it, which has already cost one completed run")
+    print("here. Stop now, run")
+    print("    from google.colab import drive; drive.mount('/content/drive')")
+    print("and start again, unless you will be watching this to the end.")
+
 records = load(PAIRS)
 nodes = load(NODES)
 TRAIN_RECORDS = [r for r in records if r["split"] == "fit"]
@@ -196,6 +345,11 @@ trainer = SentenceTransformerTrainer(
     model=model,
     args=SentenceTransformerTrainingArguments(
         output_dir="checkpoints",
+        # Fixes the shuffle and the initialisation. It does not make the run
+        # reproducible: cuDNN kernel selection and fp16 reduction order are
+        # nondeterministic, so two seeded runs land near each other rather
+        # than on each other. Any figure from this script is one sample.
+        seed=SEED,
         num_train_epochs=EPOCHS,
         per_device_train_batch_size=BATCH,
         learning_rate=LEARNING_RATE,
@@ -240,12 +394,19 @@ Path("finetune-dev-result.json").write_text(
 )
 
 print("\nexporting to ONNX ...")
-subprocess.run(
-    ["optimum-cli", "export", "onnx", "--model", str(OUT),
-     "--task", "feature-extraction", str(ONNX_OUT)],
-    check=True,
-)
+export_onnx(OUT, ONNX_OUT)
 shutil.copy("finetune-dev-result.json", ONNX_OUT / "finetune-dev-result.json")
-shutil.make_archive("bge-hs-finetuned-onnx", "zip", str(ONNX_OUT))
-print("\ndone. Download bge-hs-finetuned-onnx.zip and unzip it into")
-print("data/processed/<revision>/finetuned/ on the project machine.")
+archive = Path(shutil.make_archive("bge-hs-finetuned-onnx", "zip", str(ONNX_OUT)))
+print(f"\n{archive.name}  {archive.stat().st_size / 1e6:.1f} MB")
+
+if DRIVE.is_dir():
+    shutil.copy(archive, DRIVE / archive.name)
+    print(f"copied to {DRIVE / archive.name}")
+    print("\ndone. Collect it from Drive and unzip it into a folder of its own")
+    print("on the project machine; model.onnx and model.onnx.data must stay")
+    print("together, because ONNX Runtime resolves the data file relative to")
+    print("the model.")
+else:
+    print(f"\nWARNING: {DRIVE} is not mounted, so the only copy of this model")
+    print("is on a VM that Colab will reclaim when the session goes idle.")
+    print("Download it NOW, or mount Drive and copy it there.")
