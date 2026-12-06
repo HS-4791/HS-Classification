@@ -350,11 +350,14 @@ print(f"torch {torch.__version__}, cuda available: {torch.cuda.is_available()}")
 print(f"  {EPOCHS} epochs, batch {BATCH}, "
       f"{'no dev evaluation' if ARGS.no_eval else 'dev evaluation before and after'}")
 if not torch.cuda.is_available():
+    steps = max(1, (15907 // BATCH + 1)) * EPOCHS
     print("WARNING: no GPU. A '+cpu' torch build means Colab gave a CPU VM even")
-    print("if T4 was selected - free GPUs are allocated on availability. On two")
-    print("vCPUs, run this with --no-eval, and watch the first few steps of the")
-    print("progress bar: at under ~1.5 iterations/s a 2-epoch run will not")
-    print("finish inside a Colab session, and --epochs 1 is the next lever.")
+    print("if T4 was selected - free GPUs are allocated on availability. Run")
+    print("with --no-eval here, and read the rate off the progress bar after a")
+    print(f"minute: this configuration is {steps} steps, so")
+    for rate in (1.0, 0.5, 0.25, 0.1):
+        print(f"    {rate:>4} it/s -> {steps / rate / 3600:>4.1f} h")
+    print("Under about 0.25 it/s, --epochs 1 halves it and is the next lever.")
 
 # Checked here, before the forty minutes, rather than discovered after them.
 if DRIVE.is_dir():
