@@ -1,0 +1,124 @@
+{
+  "revision": "2026HTSRev21",
+  "what": "where a legal descent would break, by level, on the fine-tuned encoder and its two comparators",
+  "finetuned_model": "onnx:bge-hs-finetuned-onnx",
+  "finetuned_model_dir": "bge-hs-finetuned-onnx",
+  "note": "Asked after the fine-tune measured 61/160 flat. The question is whether the published traversal loss (13.5% against flat 14.5%, ablation-2) was a property of the base encoder rather than of descent.",
+  "n": 200,
+  "leakage_free_n": 160,
+  "nodes_deep": 25285,
+  "nodes_headings": 961,
+  "special_chapters_excluded": [
+    "98",
+    "99"
+  ],
+  "flat_top1@6_to_beat": 0.38125,
+  "results": {
+    "baseline": {
+      "flat_top1@2": {
+        "all": 109,
+        "clean": 84
+      },
+      "flat_top1@4": {
+        "all": 62,
+        "clean": 47
+      },
+      "flat_top1@6": {
+        "all": 35,
+        "clean": 27
+      },
+      "heading_search_top1@4": {
+        "all": 27,
+        "clean": 21
+      },
+      "oracle_chapter_top1@6": {
+        "all": 50,
+        "clean": 38,
+        "reachable_clean": 160
+      },
+      "oracle_heading_top1@6": {
+        "all": 94,
+        "clean": 75,
+        "reachable_clean": 160
+      }
+    },
+    "adapter": {
+      "flat_top1@2": {
+        "all": 167,
+        "clean": 129
+      },
+      "flat_top1@4": {
+        "all": 100,
+        "clean": 75
+      },
+      "flat_top1@6": {
+        "all": 60,
+        "clean": 43
+      },
+      "heading_search_top1@4": {
+        "all": 92,
+        "clean": 70
+      },
+      "oracle_chapter_top1@6": {
+        "all": 64,
+        "clean": 46,
+        "reachable_clean": 160
+      },
+      "oracle_heading_top1@6": {
+        "all": 106,
+        "clean": 81,
+        "reachable_clean": 160
+      }
+    },
+    "finetuned": {
+      "flat_top1@2": {
+        "all": 168,
+        "clean": 130
+      },
+      "flat_top1@4": {
+        "all": 120,
+        "clean": 93
+      },
+      "flat_top1@6": {
+        "all": 77,
+        "clean": 61
+      },
+      "heading_search_top1@4": {
+        "all": 71,
+        "clean": 60
+      },
+      "oracle_chapter_top1@6": {
+        "all": 87,
+        "clean": 70,
+        "reachable_clean": 160
+      },
+      "oracle_heading_top1@6": {
+        "all": 122,
+        "clean": 99,
+        "reachable_clean": 160
+      }
+    }
+  },
+  "decision_rule": {
+    "formula": "P(chapter right) * P(six right | restricted to chapter)",
+    "caveat": "conservative: the steps are not independent",
+    "per_arm": {
+      "baseline": {
+        "chapter_accuracy": 0.525,
+        "given_chapter_top1@6": 0.2375,
+        "estimated_descent_top1@6": 0.12468749999999999
+      },
+      "adapter": {
+        "chapter_accuracy": 0.80625,
+        "given_chapter_top1@6": 0.2875,
+        "estimated_descent_top1@6": 0.23179687499999999
+      },
+      "finetuned": {
+        "chapter_accuracy": 0.8125,
+        "given_chapter_top1@6": 0.4375,
+        "estimated_descent_top1@6": 0.35546875
+      }
+    },
+    "verdict": "rerank the flat top-50"
+  }
+}
