@@ -1,0 +1,311 @@
+{
+  "revision": "2026HTSRev21",
+  "what": "does reordering the top-50 by heading consensus beat taking its best single node",
+  "model": "onnx:bge-hs-finetuned-onnx",
+  "model_dir": "bge-hs-finetuned-onnx",
+  "note": "heading consensus over the fine-tuned top-50; claims corrected after a cold read",
+  "n": 200,
+  "leakage_free_n": 160,
+  "nodes_deep": 25285,
+  "nodes_excluded_as_special": 3615,
+  "special_chapters_excluded": [
+    "98",
+    "99"
+  ],
+  "test_golds_in_special_chapters": 0,
+  "depth": 50,
+  "rrf_k": 10,
+  "rrf_k_provenance": "measure_combination.py's heading vote, 0-based ranks; the shipped fusion uses 60 over 1-based",
+  "headline_weighting": "rrf",
+  "weightings_tried": [
+    "rrf",
+    "count",
+    "score"
+  ],
+  "k_sweep_tried": [
+    0.5,
+    1.0,
+    2.0,
+    3.0,
+    5.0,
+    10.0,
+    20.0,
+    60.0
+  ],
+  "guards": {
+    "top1@6": 61,
+    "top1@4": 93,
+    "whole_heading_oracle": 99
+  },
+  "guards_held": true,
+  "whole_heading_oracle": 99,
+  "whole_heading_oracle_source": "descent-viability-test-200.json",
+  "results": {
+    "pool": {
+      "gold_six_in_pool": {
+        "all": 159,
+        "clean": 125
+      },
+      "gold_heading_in_pool": {
+        "all": 171,
+        "clean": 135
+      },
+      "best_gold_heading_member": {
+        "all": 111,
+        "clean": 89
+      }
+    },
+    "flat": {
+      "top1@6": {
+        "all": 77,
+        "clean": 61
+      },
+      "top1@4": {
+        "all": 120,
+        "clean": 93
+      }
+    },
+    "consensus": {
+      "rrf": {
+        "top1@6": {
+          "all": 72,
+          "clean": 59
+        },
+        "top1@4": {
+          "all": 112,
+          "clean": 87
+        },
+        "vs_flat_clean@6": {
+          "delta": -2,
+          "gains": 12,
+          "losses": 14,
+          "mcnemar_p": 0.8450189828872681,
+          "bootstrap_mean": -2.053,
+          "bootstrap_95": [
+            -12,
+            8
+          ],
+          "p_no_better": 0.6918
+        },
+        "vs_flat_clean@4": {
+          "delta": -6,
+          "gains": 13,
+          "losses": 19,
+          "mcnemar_p": 0.37708558747544885,
+          "bootstrap_mean": -6.0358,
+          "bootstrap_95": [
+            -17,
+            5
+          ],
+          "p_no_better": 0.875
+        }
+      },
+      "count": {
+        "top1@6": {
+          "all": 60,
+          "clean": 50
+        },
+        "top1@4": {
+          "all": 93,
+          "clean": 73
+        },
+        "vs_flat_clean@6": {
+          "delta": -11,
+          "gains": 10,
+          "losses": 21,
+          "mcnemar_p": 0.07075554598122835,
+          "bootstrap_mean": -11.0785,
+          "bootstrap_95": [
+            -22,
+            0
+          ],
+          "p_no_better": 0.9806
+        },
+        "vs_flat_clean@4": {
+          "delta": -20,
+          "gains": 12,
+          "losses": 32,
+          "mcnemar_p": 0.003657766827927844,
+          "bootstrap_mean": -20.0565,
+          "bootstrap_95": [
+            -33,
+            -7
+          ],
+          "p_no_better": 0.9997
+        }
+      },
+      "score": {
+        "top1@6": {
+          "all": 61,
+          "clean": 51
+        },
+        "top1@4": {
+          "all": 95,
+          "clean": 75
+        },
+        "vs_flat_clean@6": {
+          "delta": -10,
+          "gains": 10,
+          "losses": 20,
+          "mcnemar_p": 0.09873714670538902,
+          "bootstrap_mean": -10.0974,
+          "bootstrap_95": [
+            -21,
+            1
+          ],
+          "p_no_better": 0.9738
+        },
+        "vs_flat_clean@4": {
+          "delta": -18,
+          "gains": 12,
+          "losses": 30,
+          "mcnemar_p": 0.007915897334896727,
+          "bootstrap_mean": -18.0873,
+          "bootstrap_95": [
+            -30,
+            -5
+          ],
+          "p_no_better": 0.9986
+        }
+      }
+    },
+    "k_sweep": {
+      "0.5": {
+        "top1@6_clean": 60,
+        "vs_flat_clean@6": {
+          "delta": -1,
+          "gains": 1,
+          "losses": 2,
+          "mcnemar_p": 1.0,
+          "bootstrap_mean": -1.0135,
+          "bootstrap_95": [
+            -5,
+            2
+          ],
+          "p_no_better": 0.8237
+        }
+      },
+      "1.0": {
+        "top1@6_clean": 62,
+        "vs_flat_clean@6": {
+          "delta": 1,
+          "gains": 7,
+          "losses": 6,
+          "mcnemar_p": 1.0,
+          "bootstrap_mean": 0.969,
+          "bootstrap_95": [
+            -6,
+            8
+          ],
+          "p_no_better": 0.4562
+        }
+      },
+      "2.0": {
+        "top1@6_clean": 61,
+        "vs_flat_clean@6": {
+          "delta": 0,
+          "gains": 10,
+          "losses": 10,
+          "mcnemar_p": 1.0,
+          "bootstrap_mean": -0.0683,
+          "bootstrap_95": [
+            -9,
+            9
+          ],
+          "p_no_better": 0.5486
+        }
+      },
+      "3.0": {
+        "top1@6_clean": 59,
+        "vs_flat_clean@6": {
+          "delta": -2,
+          "gains": 10,
+          "losses": 12,
+          "mcnemar_p": 0.8318119049072266,
+          "bootstrap_mean": -2.0745,
+          "bootstrap_95": [
+            -11,
+            7
+          ],
+          "p_no_better": 0.7074
+        }
+      },
+      "5.0": {
+        "top1@6_clean": 59,
+        "vs_flat_clean@6": {
+          "delta": -2,
+          "gains": 10,
+          "losses": 12,
+          "mcnemar_p": 0.8318119049072266,
+          "bootstrap_mean": -2.0745,
+          "bootstrap_95": [
+            -11,
+            7
+          ],
+          "p_no_better": 0.7074
+        }
+      },
+      "10.0": {
+        "top1@6_clean": 59,
+        "vs_flat_clean@6": {
+          "delta": -2,
+          "gains": 12,
+          "losses": 14,
+          "mcnemar_p": 0.8450189828872681,
+          "bootstrap_mean": -2.053,
+          "bootstrap_95": [
+            -12,
+            8
+          ],
+          "p_no_better": 0.6918
+        }
+      },
+      "20.0": {
+        "top1@6_clean": 56,
+        "vs_flat_clean@6": {
+          "delta": -5,
+          "gains": 11,
+          "losses": 16,
+          "mcnemar_p": 0.44206833839416504,
+          "bootstrap_mean": -5.0925,
+          "bootstrap_95": [
+            -15,
+            5
+          ],
+          "p_no_better": 0.8549
+        }
+      },
+      "60.0": {
+        "top1@6_clean": 52,
+        "vs_flat_clean@6": {
+          "delta": -9,
+          "gains": 10,
+          "losses": 19,
+          "mcnemar_p": 0.13604594767093658,
+          "bootstrap_mean": -9.0946,
+          "bootstrap_95": [
+            -20,
+            1
+          ],
+          "p_no_better": 0.9646
+        }
+      }
+    },
+    "mechanism": {
+      "largest_heading_block_median": 16,
+      "largest_heading_block_max": 49,
+      "gold_heading_outvoted": {
+        "all": 59,
+        "clean": 48
+      },
+      "score_count_agreement": 195,
+      "pool_score_spread_median": 1.2311021089553833
+    }
+  },
+  "decision_rule": {
+    "rule": "headline top1@6 > flat 61 and exact McNemar p < 0.05",
+    "selection_caveat": "the headline weighting and k were fixed before the run; the other weightings and the k sweep are sensitivity and robustness, not candidates",
+    "significant_k": [],
+    "verdict": "consensus reranking does not pay"
+  }
+}
