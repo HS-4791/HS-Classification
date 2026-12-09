@@ -1,0 +1,242 @@
+{
+  "revision": "2026HTSRev21",
+  "what": "why sibling headings confuse, and whether the embedded text is the reason",
+  "model": "onnx:bge-hs-finetuned-onnx",
+  "model_dir": "bge-hs-finetuned-onnx",
+  "note": "strip the inert prefix; diagnose the sibling confusion; claims corrected after a cold read",
+  "n": 200,
+  "leakage_free_n": 160,
+  "nodes_deep": 25285,
+  "nodes_excluded_as_special": 3615,
+  "special_chapters_excluded": [
+    "98",
+    "99"
+  ],
+  "nodes_with_inert_prefix": 29861,
+  "distinct_inert_prefixes": 98,
+  "sibling_groups": 14743,
+  "nodes_with_distinguishing_word": 12827,
+  "sibling_share_ceiling": 0.5,
+  "contrast_arm_limitation": "the discriminator between two siblings is pairwise, not per-node: gender separates 6101 from 6102 while the garment noun separates 6101 from 6103, and sibling-rarity ranks the garment nouns above gender because 'men' appears in 8 of chapter 61's 16 headings while 'overcoats' appears in 2. Established by inspecting the generated text before the run, not inferred from the result",
+  "word_floor": "three letters, minus an explicit stoplist; the diagnostic reports a grid over this choice because it moves the split by up to 15 points",
+  "contrast_texts_identical_to_stripped": 17034,
+  "variants_tried": [
+    "baseline",
+    "stripped",
+    "contrast"
+  ],
+  "headline_variant": "stripped",
+  "guards": {
+    "top1@4": 93,
+    "top1@6": 61
+  },
+  "guards_held": true,
+  "results": {
+    "variants": {
+      "baseline": {
+        "top1@2": {
+          "all": 168,
+          "clean": 130
+        },
+        "top1@4": {
+          "all": 120,
+          "clean": 93
+        },
+        "top1@6": {
+          "all": 77,
+          "clean": 61
+        }
+      },
+      "stripped": {
+        "top1@2": {
+          "all": 155,
+          "clean": 120
+        },
+        "vs_baseline@2": {
+          "delta": -10,
+          "gains": 5,
+          "losses": 15,
+          "mcnemar_p": 0.04138946533203125,
+          "bootstrap_mean": -9.9693,
+          "bootstrap_95": [
+            -19,
+            -1
+          ],
+          "p_no_better": 0.9925
+        },
+        "top1@4": {
+          "all": 104,
+          "clean": 77
+        },
+        "vs_baseline@4": {
+          "delta": -16,
+          "gains": 4,
+          "losses": 20,
+          "mcnemar_p": 0.001543879508972168,
+          "bootstrap_mean": -16.0148,
+          "bootstrap_95": [
+            -26,
+            -7
+          ],
+          "p_no_better": 0.9997
+        },
+        "top1@6": {
+          "all": 77,
+          "clean": 58
+        },
+        "vs_baseline@6": {
+          "delta": -3,
+          "gains": 8,
+          "losses": 11,
+          "mcnemar_p": 0.6476058959960938,
+          "bootstrap_mean": -3.0549,
+          "bootstrap_95": [
+            -12,
+            6
+          ],
+          "p_no_better": 0.7921
+        }
+      },
+      "contrast": {
+        "top1@2": {
+          "all": 156,
+          "clean": 121
+        },
+        "vs_baseline@2": {
+          "delta": -9,
+          "gains": 4,
+          "losses": 13,
+          "mcnemar_p": 0.049041748046875,
+          "bootstrap_mean": -8.9959,
+          "bootstrap_95": [
+            -17,
+            -1
+          ],
+          "p_no_better": 0.9926
+        },
+        "top1@4": {
+          "all": 104,
+          "clean": 76
+        },
+        "vs_baseline@4": {
+          "delta": -17,
+          "gains": 4,
+          "losses": 21,
+          "mcnemar_p": 0.0009105205535888672,
+          "bootstrap_mean": -17.0561,
+          "bootstrap_95": [
+            -27,
+            -8
+          ],
+          "p_no_better": 0.9998
+        },
+        "top1@6": {
+          "all": 77,
+          "clean": 57
+        },
+        "vs_baseline@6": {
+          "delta": -4,
+          "gains": 8,
+          "losses": 12,
+          "mcnemar_p": 0.5034446716308594,
+          "bootstrap_mean": -4.1012,
+          "bootstrap_95": [
+            -13,
+            4
+          ],
+          "p_no_better": 0.8536
+        }
+      }
+    },
+    "diagnostic": {
+      "wrong_heading_clean": 67,
+      "no_comparable_text": 0,
+      "headings_recovered_from_chain": 278,
+      "ambiguous_heading_prefixes": [
+        "9801",
+        "9802",
+        "9804",
+        "9806",
+        "9807",
+        "9808",
+        "9809",
+        "9810",
+        "9811",
+        "9812",
+        "9813",
+        "9815",
+        "9817",
+        "9819",
+        "9820",
+        "9822",
+        "9823",
+        "9901",
+        "9902",
+        "9903",
+        "9904",
+        "9915",
+        "9918"
+      ],
+      "primary_extractor": "3 letters + stoplist",
+      "buckets": {
+        "chosen's word present, gold's absent": 20,
+        "gold's word present, chosen's absent": 10,
+        "both present": 4,
+        "neither present": 33
+      },
+      "grid": {
+        "3 letters + stoplist": {
+          "chosen's word present, gold's absent": 20,
+          "gold's word present, chosen's absent": 10,
+          "both present": 4,
+          "neither present": 33
+        },
+        "4 letters + stoplist": {
+          "chosen's word present, gold's absent": 18,
+          "neither present": 38,
+          "gold's word present, chosen's absent": 9,
+          "both present": 2
+        },
+        "5 letters + stoplist": {
+          "neither present": 43,
+          "chosen's word present, gold's absent": 15,
+          "gold's word present, chosen's absent": 8,
+          "both present": 1
+        },
+        "3 letters, no stoplist": {
+          "chosen's word present, gold's absent": 21,
+          "gold's word present, chosen's absent": 11,
+          "both present": 12,
+          "neither present": 23
+        },
+        "3 letters + stems": {
+          "chosen's word present, gold's absent": 22,
+          "gold's word present, chosen's absent": 10,
+          "both present": 10,
+          "neither present": 25
+        },
+        "4 letters + stems": {
+          "chosen's word present, gold's absent": 20,
+          "neither present": 28,
+          "both present": 10,
+          "gold's word present, chosen's absent": 9
+        }
+      },
+      "recoverable": 10,
+      "recoverable_range": [
+        8,
+        11
+      ],
+      "undecidable_from_text": 33,
+      "undecidable_range": [
+        23,
+        43
+      ]
+    }
+  },
+  "decision_rule": {
+    "rule": "headline beats the published 93/160 at four digits with exact McNemar p < 0.05",
+    "selection_caveat": "the headline variant was fixed before the run; contrast is a second arm and is not promoted whatever it scores",
+    "verdict": "the prefix is not the cause"
+  }
+}
