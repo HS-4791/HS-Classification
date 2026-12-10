@@ -44,20 +44,36 @@ from hsclass.pipeline.gri import Decision
 #: from a General Rule, and 1(c) is not even a GRI subparagraph - GRI 1 has
 #: none. Matched and then discarded, because Python cannot look behind a
 #: variable-width prefix.
+#: ``GIRs?`` is in the alternation because the UK writes the same rules as
+#: "GIR" - General Interpretative Rules - and HMRC's rulings use that spelling
+#: exclusively. Without it this grammar found 0 rules in all 6,197 UK ATaR
+#: justifications while the rulings cite a rule in every one of them, so the
+#: richest judgement oracle in the project read as empty.
 GRI_RE = re.compile(
     r"\b(?P<not_gri>additional\s+u\.?\s?s\.?\s+)?"
-    r"(?:GRIs?|(?:general\s+|interpretative\s+|general\s+interpretative\s+)?"
+    r"(?:GRIs?|GIRs?|(?:general\s+|interpretative\s+|general\s+interpretative\s+)?"
     r"rules?(?:\s+of\s+interpretation)?)"
-    r"\s*\)?\s*\(?(?P<num>\d)\)?\s*(?P<letter>\([a-c]\))?",
+    r"\s*\)?\s*\(?(?P<num>\d)\)?\s*(?P<letter>\(?[a-c]\)?)?(?![a-z])",
     re.I,
 )
 
 #: A note cited with a number - "Additional U.S. Note 4", "Chapter 61 Note 5",
 #: "Note 2 to Section XI". A bare "section and chapter notes" is the GRI 1
 #: recital and names nothing, so it is deliberately not matched.
+#: ``notes?`` takes the plural because HMRC writes "Chapter Notes 2 to
+#: chapter 19", and the singular-only form found a note in none of those -
+#: reading a corpus that cites a note in half its rulings as citing none.
+#:
+#: ``not_binding`` is the price of the plural. "Harmonized System Explanatory
+#: Notes 2002" is WCO guidance, not a binding note, and under the plural it
+#: would parse as "Note 2002" - a provision number that does not exist, in
+#: 96 places. It is matched and then discarded, the same trick ``not_gri``
+#: uses, because Python cannot look behind a variable-width prefix.
 NOTE_RE = re.compile(
-    r"\b(?:(chapter|section|subheading)\s+(\w+)\s+)?"
-    r"(?:(additional\s+u\.?\s?s\.?)\s+)?note\s+(\d+(?:\([a-zA-Z]+\))*)",
+    r"\b(?P<not_binding>explanatory\s+)?"
+    r"(?:(?P<scope>chapter|section|subheading)\s+(?P<where>\w+)\s+)?"
+    r"(?:(?P<us>additional\s+u\.?\s?s\.?)\s+)?"
+    r"notes?\s+(?P<number>\d+(?:\([a-zA-Z]+\))*)",
     re.I,
 )
 
@@ -82,8 +98,16 @@ NOTE_RE = re.compile(
 #: A bare four-digit number is deliberately not a citation: "1345 rows" is
 #: not heading 1345. Six, eight and ten digit runs are distinctive enough to
 #: stand alone; four digits are not.
+#: The separator after the lead-in is a character class, not ``\s+``,
+#: because HMRC punctuates it: "heading-7326", "heading: 9603",
+#: "Heading - 5603", "heading <en dash> 9506". With whitespace only, 29
+#: rulings named a heading this grammar could not see at all, and in 20
+#: more it returned an incomplete set - which is worse, because a missing
+#: competing heading reads as a heading the officer never considered rather
+#: than as nothing.
 HEADING_RE = re.compile(
-    r"\b(?:(?:sub)?heading|HTSUS|HTS|tariff\s+item)\s+(\d{4}(?:\.\d{2,4})*)(?!\d)"
+    r"\b(?:(?:sub)?heading|HTSUS|HTS|tariff\s+item)"
+    r"[\s:\u2010-\u2015-]+(\d{4}(?:\.\d{2,4})*)(?!\d)"
     r"|\b(\d{4}(?:\.\d{2,4})+)(?!\d)"
     r"|\b(\d{10}|\d{8}|\d{6})(?!\d)",
     re.I,
@@ -131,7 +155,15 @@ class Authorities:
 
 
 def _normalise_gri(number: str, letter: str | None) -> str:
-    return f"{number}{(letter or '').lower()}"
+    """One spelling for a rule, whoever wrote it.
+
+    CBP rulings write "GRI 3(b)" and HMRC writes "GIR 5 B", so the letter
+    arrives with or without its brackets. Both have to land on the single
+    form ``RULE_ORDER`` uses, or ``deciding_rule`` silently drops a rule it
+    does not recognise.
+    """
+    bare = (letter or "").strip("() ").lower()
+    return f"{number}({bare})" if bare else number
 
 
 def gri_labels(text: str) -> set[str]:
@@ -154,8 +186,12 @@ def authorities_in(reasoning: str) -> Authorities:
 
     notes: set[str] = set()
     for match in NOTE_RE.finditer(reasoning):
-        scope, where, us, number = match.groups()
-        label = "Additional U.S. Note" if us else "Note"
+        if match.group("not_binding"):
+            continue        # WCO Explanatory Notes are guidance, not binding
+        scope = match.group("scope")
+        where = match.group("where")
+        number = match.group("number")
+        label = "Additional U.S. Note" if match.group("us") else "Note"
         if scope and where:
             notes.add(f"{scope.title()} {where.upper()} {label} {number}")
         else:

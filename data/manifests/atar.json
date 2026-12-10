@@ -1,0 +1,22 @@
+{
+  "dataset": "UK Advance Tariff Rulings",
+  "licence": "Open Government Licence v3.0",
+  "authoritative_record": "https://www.tax.service.gov.uk/search-for-advance-tariff-rulings/search",
+  "mirror": {
+    "repo": "rousseauxy/taric-opendata",
+    "tag": "atar-2026-12"
+  },
+  "files": {
+    "atar.csv": {
+      "source": "https://github.com/rousseauxy/taric-opendata/releases/download/atar-2026-12/atar.csv",
+      "bytes": 11449382,
+      "sha256": "f60687ecb857edca8d18936afa1cc8b9c92eecdcd101da63df41b552b0ec7a30"
+    }
+  },
+  "contents": {
+    "rulings_parsed": 6197,
+    "scoreable": 6197,
+    "six_digit_match_rate": 0.999677263191867,
+    "scoreable_depth": "six digits only"
+  }
+}

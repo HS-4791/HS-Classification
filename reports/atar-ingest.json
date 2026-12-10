@@ -1,0 +1,120 @@
+{
+  "mirror": {
+    "repo": "rousseauxy/taric-opendata",
+    "tag": "atar-2026-12",
+    "url": "https://github.com/rousseauxy/taric-opendata/releases/download/atar-2026-12/atar.csv"
+  },
+  "licence": "Open Government Licence v3.0",
+  "authoritative_record": "https://www.tax.service.gov.uk/search-for-advance-tariff-rulings/search",
+  "revision_checked_against": "2026HTSRev21",
+  "rulings_parsed": 6197,
+  "dropped": {
+    "no_code": 0,
+    "short_code": 0,
+    "no_description": 0,
+    "duplicate": 0
+  },
+  "national_chapter_rulings": 0,
+  "scoreable": 6197,
+  "six_digit_in_hts": 6195,
+  "six_digit_match_rate": 0.999677263191867,
+  "six_digit_unmatched": 2,
+  "unmatched_by_chapter": {
+    "32": 1,
+    "39": 1
+  },
+  "unmatched_examples": [
+    {
+      "reference": "600013485",
+      "code": "3203120090",
+      "description": "Dye chemical name of C.I Acid Red 18 CAS 2611-82-7 Physical form: a powder packaging: 25Kg Polybag in Box. Customer specific pack sizes available upon request"
+    },
+    {
+      "reference": "600013199",
+      "code": "3923201000",
+      "description": "Product consists of 3 components, a 30ml bottle designed to hold liquid, a removeable nozzle and a tamper evident cap. Made from polyethylene terephthalate. The removeable nozzle attaches to the bottl"
+    }
+  ],
+  "unmatched_are_hmrc_data_not_parse_errors": "Both were queried against the official service and HMRC publishes the same codes verbatim, with descriptions matching the mirror. 3203.12 does not exist - heading 3203 has only 3203.00 - and the goods are an acid dye, which is 3204.12, the heading the ruling's own justification names. There is no HS 3923.20 at all; a 30ml bottle is 3923.30.",
+  "comparability_by_depth": {
+    "6_digit": {
+      "atar_present": 6195,
+      "atar_of": 6197,
+      "atlas_test_present": 197,
+      "atlas_test_of": 200
+    },
+    "8_digit": {
+      "atar_present": 1877,
+      "atar_of": 6196,
+      "atlas_test_present": 192,
+      "atlas_test_of": 200
+    },
+    "10_digit": {
+      "atar_present": 632,
+      "atar_of": 6114,
+      "atlas_test_present": 168,
+      "atlas_test_of": 197
+    }
+  },
+  "only_six_digits_is_scoreable": "A UK commodity code is CN8 plus two national digits; a US code is HS6 plus two plus a statistical suffix. The two are identical to six digits by treaty and diverge after it by construction, so an eight- or ten-digit accuracy measured on this set is bounded by nomenclature, not by the system. Report six digits only, and say why.",
+  "code_digit_lengths": {
+    "6": 1,
+    "8": 82,
+    "10": 6114
+  },
+  "distinct_six_digit_codes": 1053,
+  "distinct_chapters": 89,
+  "judgement_oracle": {
+    "grammar": "hsclass.eval.explanation.authorities_in",
+    "atar": {
+      "n": 6197,
+      "names_a_rule": 6196,
+      "names_a_note": 3235,
+      "names_a_competing_heading": 1240
+    },
+    "atlas_train": {
+      "n": 18253,
+      "names_a_rule": 1301,
+      "names_a_note": 1762,
+      "names_a_competing_heading": 6971
+    },
+    "atar_is_verbatim": true,
+    "atlas_is_derived": true,
+    "measured_not_quoted": "CLAUDE.md records 1677 GRI / 608 Note / 2789 competing heading for ATLAS. Those do not reproduce under the project's own grammar and are not used here; the figures above were measured in this run, both corpora read the same way.",
+    "rule_frequency": {
+      "1": 6195,
+      "6": 5745,
+      "5(b)": 3723,
+      "3(b)": 712,
+      "2(a)": 154,
+      "3(c)": 91,
+      "5(a)": 42,
+      "3(a)": 7,
+      "5": 2,
+      "5(c)": 1,
+      "4": 1
+    }
+  },
+  "confounds": {
+    "description_length": {
+      "atar_median_chars": 382,
+      "atlas_test_median_chars": 73.5,
+      "atar_is_longer_by": 5.197278911564626
+    },
+    "label_space": {
+      "atar_chapters": 89,
+      "atar_six_digit_codes": 1053,
+      "atlas_test_chapters": 18,
+      "atlas_test_six_digit_codes": 156
+    },
+    "product_families": {
+      "exact_duplicate_texts": 65,
+      "rulings_sharing_an_exact_text": 161,
+      "shared_60_char_prefixes": 253,
+      "rulings_sharing_a_60_char_prefix": 692,
+      "largest_family": 16
+    },
+    "verdict": "Three differences, not one. Comparing accuracy between the sets conflates issuing authority with input length and label-space breadth, and duplicate families make a sample less independent than its n suggests."
+  },
+  "not_established_here": "that the mirror is faithful to GOV.UK. The sha256 pins what the endpoint serves and the six-digit check catches a corrupted code, but neither detects rulings dropped or altered upstream. scripts/verify_atar.py asks the authority directly."
+}

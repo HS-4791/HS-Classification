@@ -1,0 +1,266 @@
+{
+  "service": "https://www.tax.service.gov.uk/search-for-advance-tariff-rulings/search",
+  "seed": 20261210,
+  "published_total": 6229,
+  "mirror_rows": 6197,
+  "difference": 32,
+  "newest_start_in_mirror": "2026-12-04",
+  "sampled": 25,
+  "answered": 25,
+  "published": 25,
+  "code_matches": 25,
+  "description_matches": 25,
+  "checks": [
+    {
+      "reference": "600011573",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "9305200090",
+      "official_code": "9305200090",
+      "description_matches": true,
+      "official_description_chars": 322,
+      "mirror_description_chars": 322
+    },
+    {
+      "reference": "600013786",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "8543709099",
+      "official_code": "8543709099",
+      "description_matches": true,
+      "official_description_chars": 1092,
+      "mirror_description_chars": 1092
+    },
+    {
+      "reference": "600011996",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "3926909790",
+      "official_code": "3926909790",
+      "description_matches": true,
+      "official_description_chars": 194,
+      "mirror_description_chars": 194
+    },
+    {
+      "reference": "600012390",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "8528710000",
+      "official_code": "8528710000",
+      "description_matches": true,
+      "official_description_chars": 697,
+      "mirror_description_chars": 697
+    },
+    {
+      "reference": "600014568",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "2001909799",
+      "official_code": "2001909799",
+      "description_matches": true,
+      "official_description_chars": 63,
+      "mirror_description_chars": 63
+    },
+    {
+      "reference": "600010102",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "9403601000",
+      "official_code": "9403601000",
+      "description_matches": true,
+      "official_description_chars": 383,
+      "mirror_description_chars": 383
+    },
+    {
+      "reference": "600015390",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "3924900090",
+      "official_code": "3924900090",
+      "description_matches": true,
+      "official_description_chars": 158,
+      "mirror_description_chars": 158
+    },
+    {
+      "reference": "600012798",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "1605290091",
+      "official_code": "1605290091",
+      "description_matches": true,
+      "official_description_chars": 203,
+      "mirror_description_chars": 203
+    },
+    {
+      "reference": "600013875",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "8213000000",
+      "official_code": "8213000000",
+      "description_matches": true,
+      "official_description_chars": 151,
+      "mirror_description_chars": 151
+    },
+    {
+      "reference": "600014114",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "4823908580",
+      "official_code": "4823908580",
+      "description_matches": true,
+      "official_description_chars": 485,
+      "mirror_description_chars": 485
+    },
+    {
+      "reference": "600015630",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "2208906900",
+      "official_code": "2208906900",
+      "description_matches": true,
+      "official_description_chars": 492,
+      "mirror_description_chars": 492
+    },
+    {
+      "reference": "600012922",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "6216000000",
+      "official_code": "6216000000",
+      "description_matches": true,
+      "official_description_chars": 143,
+      "mirror_description_chars": 143
+    },
+    {
+      "reference": "600011552",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "6116102091",
+      "official_code": "6116102091",
+      "description_matches": true,
+      "official_description_chars": 440,
+      "mirror_description_chars": 440
+    },
+    {
+      "reference": "600009457",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "9503007000",
+      "official_code": "9503007000",
+      "description_matches": true,
+      "official_description_chars": 387,
+      "mirror_description_chars": 387
+    },
+    {
+      "reference": "600015789",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "8525810000",
+      "official_code": "8525810000",
+      "description_matches": true,
+      "official_description_chars": 331,
+      "mirror_description_chars": 331
+    },
+    {
+      "reference": "600010719",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "9021101000",
+      "official_code": "9021101000",
+      "description_matches": true,
+      "official_description_chars": 555,
+      "mirror_description_chars": 555
+    },
+    {
+      "reference": "600010357",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "0307439931",
+      "official_code": "0307439931",
+      "description_matches": true,
+      "official_description_chars": 142,
+      "mirror_description_chars": 142
+    },
+    {
+      "reference": "600009847",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "8543900000",
+      "official_code": "8543900000",
+      "description_matches": true,
+      "official_description_chars": 374,
+      "mirror_description_chars": 374
+    },
+    {
+      "reference": "600010015",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "7013990090",
+      "official_code": "7013990090",
+      "description_matches": true,
+      "official_description_chars": 976,
+      "mirror_description_chars": 976
+    },
+    {
+      "reference": "600014928",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "4202321000",
+      "official_code": "4202321000",
+      "description_matches": true,
+      "official_description_chars": 437,
+      "mirror_description_chars": 437
+    },
+    {
+      "reference": "600012561",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "3921190099",
+      "official_code": "3921190099",
+      "description_matches": true,
+      "official_description_chars": 379,
+      "mirror_description_chars": 379
+    },
+    {
+      "reference": "600011547",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "2106909849",
+      "official_code": "2106909849",
+      "description_matches": true,
+      "official_description_chars": 222,
+      "mirror_description_chars": 222
+    },
+    {
+      "reference": "600011227",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "1605211091",
+      "official_code": "1605211091",
+      "description_matches": true,
+      "official_description_chars": 313,
+      "mirror_description_chars": 313
+    },
+    {
+      "reference": "600016248",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "1905908000",
+      "official_code": "1905908000",
+      "description_matches": true,
+      "official_description_chars": 885,
+      "mirror_description_chars": 885
+    },
+    {
+      "reference": "600012036",
+      "published": true,
+      "code_matches": true,
+      "mirror_code": "8807300099",
+      "official_code": "8807300099",
+      "description_matches": true,
+      "official_description_chars": 480,
+      "mirror_description_chars": 480
+    }
+  ],
+  "cannot_detect": "a ruling the mirror omitted entirely, since only references the mirror contains are looked up"
+}
